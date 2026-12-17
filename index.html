@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رحيق | بحبك ي مراتي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #14090e;
+      --bg-card: rgba(255, 255, 255, 0.06);
+      --rose: #e87a90;
+      --rose-light: #f6b8c4;
+      --gold: #d4af37;
+      --text-main: #fdf2f4;
+      --text-muted: #d6b8bf;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: radial-gradient(circle at top, #2d111d 0%, #14090e 60%, #0b0407 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* شاشة الباسورد */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #331320 0%, #12070c 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    #lock-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .lock-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(232, 122, 144, 0.28);
+      backdrop-filter: blur(18px);
+      border-radius: 28px;
+      padding: 40px 30px;
+      width: 100%;
+      max-width: 390px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+      animation: fadeUp 0.9s ease forwards;
+    }
+
+    .lock-heart {
+      font-size: 3rem;
+      display: inline-block;
+      margin-bottom: 10px;
+      animation: pulse 1.8s infinite;
+    }
+
+    .lock-card h2 {
+      font-family: 'Amiri', serif;
+      font-size: 2.2rem;
+      color: var(--rose-light);
+      margin-bottom: 8px;
+    }
+
+    .lock-card p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .lock-input {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(246, 184, 196, 0.35);
+      background: rgba(20, 9, 14, 0.7);
+      color: #fff;
+      font-size: 1.05rem;
+      text-align: center;
+      outline: none;
+      letter-spacing: 2px;
+      margin-bottom: 14px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .lock-input:focus {
+      border-color: var(--rose);
+      box-shadow: 0 0 18px rgba(232, 122, 144, 0.35);
+    }
+
+    .lock-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #e87a90, #b84a62);
+      color: #fff;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    .lock-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(232, 122, 144, 0.4);
+    }
+
+    .error-msg {
+      color: #ff9eb0;
+      font-size: 0.9rem;
+      margin-top: 12px;
+      min-height: 22px;
+    }
+
+    .shake {
+      animation: shake 0.4s ease;
+    }
+
+    /* المحتوى الرئيسي */
+    #main-content {
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    #main-content.visible {
+      opacity: 1;
+    }
+
+    /* الهيرو - الدخلة الرايقة */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 20px;
+      position: relative;
+    }
+
+    .hero-badge {
+      font-size: 0.9rem;
+      color: var(--gold);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      padding: 6px 18px;
+      border-radius: 999px;
+      margin-bottom: 22px;
+      letter-spacing: 0.5px;
+      background: rgba(212, 175, 55, 0.08);
+    }
+
+    .hero h1 {
+      font-family: 'Amiri', serif;
+      font-size: clamp(3.6rem, 11vw, 6.2rem);
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 0 35px rgba(232, 122, 144, 0.55);
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+
+    .hero-sub {
+      font-family: 'Amiri', serif;
+      font-size: clamp(1.6rem, 4.5vw, 2.5rem);
+      color: var(--rose-light);
+      margin-bottom: 18px;
+    }
+
+    .hero-desc {
+      max-width: 560px;
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      line-height: 1.9;
+      margin-bottom: 32px;
+    }
+
+    .scroll-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(246, 184, 196, 0.4);
+      color: var(--text-main);
+      text-decoration: none;
+      background: rgba(232, 122, 144, 0.14);
+      transition: all 0.3s ease;
+    }
+
+    .scroll-btn:hover {
+      background: rgba(232, 122, 144, 0.3);
+      transform: translateY(-2px);
+    }
+
+    /* الأقسام */
+    section {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 70px 20px;
+    }
+
+    .section-title {
+      font-family: 'Amiri', serif;
+      font-size: 2.3rem;
+      text-align: center;
+      color: var(--rose-light);
+      margin-bottom: 40px;
+    }
+
+    /* الجمل الجميلة */
+    .quotes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 22px;
+    }
+
+    .quote-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 22px;
+      padding: 28px 24px;
+      backdrop-filter: blur(10px);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+      text-align: center;
+    }
+
+    .quote-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(232, 122, 144, 0.45);
+    }
+
+    .quote-card span {
+      font-size: 1.5rem;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .quote-card p {
+      font-family: 'Amiri', serif;
+      font-size: 1.3rem;
+      line-height: 1.9;
+      color: var(--text-main);
+    }
+
+    /* معرض الصور */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 22px;
+    }
+
+    .photo-card {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      height: 320px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .photo-card:hover img {
+      transform: scale(1.08);
+    }
+
+    .photo-caption {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 18px;
+      background: linear-gradient(to top, rgba(15, 5, 10, 0.92), transparent);
+      font-family: 'Amiri', serif;
+      font-size: 1.15rem;
+      color: #fff;
+      text-align: center;
+    }
+
+    /* الرسالة التفاعلية */
+    .letter-box {
+      max-width: 680px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .envelope-btn {
+      background: linear-gradient(135deg, rgba(232, 122, 144, 0.25), rgba(212, 175, 55, 0.15));
+      border: 1px solid rgba(246, 184, 196, 0.45);
+      color: var(--text-main);
+      padding: 16px 32px;
+      border-radius: 18px;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .envelope-btn:hover {
+      transform: scale(1.04);
+      box-shadow: 0 12px 30px rgba(232, 122, 144, 0.25);
+    }
+
+    .letter-content {
+      display: none;
+      margin-top: 24px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(232, 122, 144, 0.3);
+      border-radius: 24px;
+      padding: 32px 26px;
+      font-family: 'Amiri', serif;
+      font-size: 1.35rem;
+      line-height: 2.1;
+      color: var(--text-main);
+      animation: fadeUp 0.7s ease forwards;
+    }
+
+    .letter-content.open {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      padding: 40px 20px 60px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* القلوب المتطايرة عند الضغط */
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      font-size: 20px;
+      animation: floatUp 1.8s ease-out forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-110px) scale(1.5); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شاشة الباسورد -->
+  <div id="lock-screen">
+    <div class="lock-card" id="lock-card">
+      <div class="lock-heart">🤍</div>
+      <h2>أهلاً يا رحيق</h2>
+      <p>اكتبي الباسورد عشان تدخلي عالمنا الصغير</p>
+      <input type="password" id="password-input" class="lock-input" placeholder="Password" autocomplete="off" />
+      <button class="lock-btn" onclick="checkPassword()">دخول ❤️</button>
+      <div class="error-msg" id="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- محتوى الموقع -->
+  <div id="main-content">
+    <header class="hero">
+      <div class="hero-badge">إلى أجمل ما في عمري</div>
+      <h1>رحيق</h1>
+      <div class="hero-sub">بحبك ي مرااااتي ❤️</div>
+      <p class="hero-desc">
+        كل يوم معاكي هو عيد، وكل لحظة بضحكتك بتخليني أحب الدنيا أكتر.
+        المكان ده معمول مخصوص عشانك، عشان يفضل دايماً يفكرك إنتي قد إيه غالية على قلبي.
+      </p>
+      <a href="#quotes" class="scroll-btn">انزلي شوية وشوفي الكلام ✨</a>
+    </header>
+
+    <section id="quotes">
+      <h2 class="section-title">كلام من القلب لـ رحيق</h2>
+      <div class="quotes-grid">
+        <div class="quote-card">
+          <span>🌹</span>
+          <p>إنتي مش بس مراتي، إنتي بيتي وأماني وكل تفاصيلي الحلوة في الدنيا دي.</p>
+        </div>
+        <div class="quote-card">
+          <span>✨</span>
+          <p>ضحكتك لوحدها كفيلة تصلّح أي يوم صعب، وتخلي قلبي يرتاح من غير كلام.</p>
+        </div>
+        <div class="quote-card">
+          <span>🤍</span>
+          <p>لو رجع بيا الزمن ألف مرة، هختارك إنتي برضه من أول نظرة ومن غير تفكير.</p>
+        </div>
+        <div class="quote-card">
+          <span>💍</span>
+          <p>بحبك يا مراتي حب مالوش آخر، ودايماً بدعي ربنا يخليكي ليا طول العمر.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery">
+      <h2 class="section-title">لحظات وصور تشبهك</h2>
+      <div class="gallery-grid">
+        <div class="photo-card">
+          <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=800&q=80" alt="ورد رومانسي">
+          <div class="photo-caption">الورد الحلو بيفكرني بيكي</div>
+        </div>
+        <div class="photo-card">
+          <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=800&q=80" alt="لحظة هادئة">
+          <div class="photo-caption">الهدوء كله في وجودك</div>
+        </div>
+        <div class="photo-card">
+          <img src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=800&q=80" alt="حب أبدي">
+          <div class="photo-caption">دايماً إيدك في إيدي</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="letter">
+      <h2 class="section-title">رسالة خاصة ليكي</h2>
+      <div class="letter-box">
+        <button class="envelope-btn" onclick="toggleLetter()">افتحي الرسالة 💌</button>
+        <div class="letter-content" id="letter-content">
+          يا رحيق قلبي...<br>
+          عايز أقولك إني محظوظ بيكي جداً، وبشكر ربنا عليكي كل يوم.
+          إنتي السند، والونس، والنعمة اللي نفسي أفضل أحافظ عليها طول عمري.<br>
+          بحبك ي مرااااتي، ومش بس النهاردة… كل يوم أكتر من اللي قبله ❤️
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      صُنع بكل حب لـ <strong>رحيق</strong> 🤍
+    </footer>
+  </div>
+
+  <script>
+    const PASSWORD = "love";
+    const lockScreen = document.getElementById("lock-screen");
+    const mainContent = document.getElementById("main-content");
+    const passwordInput = document.getElementById("password-input");
+    const errorMsg = document.getElementById("error-msg");
+    const lockCard = document.getElementById("lock-card");
+
+    function checkPassword() {
+      const value = passwordInput.value.trim().toLowerCase();
+      if (value === PASSWORD) {
+        lockScreen.classList.add("hidden");
+        mainContent.classList.add("visible");
+        errorMsg.textContent = "";
+      } else {
+        errorMsg.textContent = "الباسورد غلط.. جربي تاني يا قلبي 🤍";
+        lockCard.classList.remove("shake");
+        void lockCard.offsetWidth;
+        lockCard.classList.add("shake");
+        passwordInput.value = "";
+        passwordInput.focus();
+      }
+    }
+
+    passwordInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        checkPassword();
+      }
+    });
+
+    function toggleLetter() {
+      const letter = document.getElementById("letter-content");
+      letter.classList.toggle("open");
+    }
+
+    // قلوب بتظهر مع كل ضغطة على الشاشة بعد فتح الموقع
+    document.addEventListener("click", function (e) {
+      if (!lockScreen.classList.contains("hidden")) return;
+      const heart = document.createElement("span");
+      heart.className = "floating-heart";
+      const hearts = ["❤️", "💖", "🤍", "💕"];
+      heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      heart.style.left = e.clientX + "px";
+      heart.style.top = e.clientY + "px";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 1800);
+    });
+  </script>
+</body>
+</html>
